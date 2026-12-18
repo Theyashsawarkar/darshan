@@ -75,6 +75,7 @@ html.bg-halo :is(.verse,.gloss,.pitch .lead,.pitch .more,.head,.signoff .note){t
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16);color:var(--ink2);font-size:15px;line-height:1.55}
 .pitch .retired .dot{flex:none;width:8px;height:8px;margin-top:8px;border-radius:50%;background:#f7b07d}
 .pitch .retired a{color:var(--ink)}
+.pitch .retired.early .dot{background:#f3d47f}   /* yellow: not ready yet */
 .pitch .btn{height:54px;padding:0 26px;font-size:16px}
 
 /* ── the desktop recording (a stand-in until it's recorded) ── */

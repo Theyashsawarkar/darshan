@@ -99,6 +99,12 @@ func PDFPageSize(path string, page int) (Size, error) {
 }
 
 // RenderPDF returns a page as an image pxW wide, cached on disk.
+//
+// pdftoppm draws into a name of its own and the page is renamed into the
+// cache whole, so a second render of the same page (a preview asked for again
+// while the first still draws, the prerender of the page being opened) never
+// reads a half-written PNG. A cached page that doesn't decode (cut short by a
+// crash) is drawn again.
 func RenderPDF(cache, path string, page, pxW int) (image.Image, error) {
 	h := sha256.Sum256([]byte(path + "|" + Stamp(path)))
 	dir := filepath.Join(cache, "pages")
@@ -106,15 +112,26 @@ func RenderPDF(cache, path string, page, pxW int) (image.Image, error) {
 		return nil, err
 	}
 	base := filepath.Join(dir, fmt.Sprintf("%s-%d-%d", hex.EncodeToString(h[:10]), page, pxW))
-	if _, err := os.Stat(base + ".png"); err != nil {
-		p := strconv.Itoa(page)
-		out, err := exec.Command("pdftoppm", "-png", "-singlefile", "-f", p, "-l", p,
-			"-scale-to-x", strconv.Itoa(pxW), "-scale-to-y", "-1", path, base).CombinedOutput()
-		if err != nil {
-			return nil, fmt.Errorf("pdftoppm: %s", firstLine(string(out)))
-		}
+	if img, err := decodeFile(base + ".png"); err == nil {
+		return img, nil
 	}
-	return decodeFile(base + ".png")
+	tmp, err := os.MkdirTemp(dir, ".draw-")
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(tmp)
+	p := strconv.Itoa(page)
+	out, err := exec.Command("pdftoppm", "-png", "-singlefile", "-f", p, "-l", p,
+		"-scale-to-x", strconv.Itoa(pxW), "-scale-to-y", "-1", path, filepath.Join(tmp, "page")).CombinedOutput()
+	if err != nil {
+		return nil, fmt.Errorf("pdftoppm: %s", firstLine(string(out)))
+	}
+	img, err := decodeFile(filepath.Join(tmp, "page.png"))
+	if err != nil {
+		return nil, err
+	}
+	_ = os.Rename(filepath.Join(tmp, "page.png"), base+".png") // atomic: readers see the old page or the whole new one
+	return img, nil
 }
 
 // PDFText is the text of every page.
@@ -169,15 +186,28 @@ func Crop(src image.Image, x, y, w, h int, invert bool) *image.RGBA {
 	return dst
 }
 
-// WritePNG saves an image.
+// WritePNG saves an image, whole or not at all: it's written under a
+// temporary name and renamed, so a reader (kitty) never gets part of it.
 func WritePNG(path string, img image.Image) error {
-	f, err := os.Create(path)
+	f, err := os.CreateTemp(filepath.Dir(path), ".png-")
 	if err != nil {
 		return err
 	}
-	defer f.Close()
 	enc := png.Encoder{CompressionLevel: png.BestSpeed}
-	return enc.Encode(f, img)
+	if err := enc.Encode(f, img); err != nil {
+		f.Close()
+		os.Remove(f.Name())
+		return err
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(f.Name())
+		return err
+	}
+	if err := os.Rename(f.Name(), path); err != nil {
+		os.Remove(f.Name())
+		return err
+	}
+	return nil
 }
 
 // RenderMarkdown draws Markdown as styled terminal lines.

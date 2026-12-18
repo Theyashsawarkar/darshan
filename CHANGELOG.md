@@ -2,9 +2,17 @@
 
 Newest first. Releases are tags (`vX.Y.Z`) with `Version` in cmd/darshan.
 
-## Unreleased
+## v0.3.1 -- 2026-12-18
 
-- Website: pranali joins the family list in the footer; the site builder passes ruff.
+- Fixed: a PDF's preview in find (and now and then a page) could show
+  "png: invalid format: not enough pixel data". A second render of the same
+  page (the preview asked for again while the first was still drawing, or the
+  next page's prerender) read the PNG while pdftoppm was still writing it.
+  Pages are now drawn under a name of their own and renamed into the cache
+  whole, a cached page that doesn't decode (cut short by a crash) is drawn
+  again, and the view PNG kitty reads is written the same way.
+- Website: pranali joins the family list in the footer; the site builder passes ruff;
+  its tour video.
 
 ## v0.3.0 -- 2026-11-27
 
