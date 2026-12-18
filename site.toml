@@ -28,3 +28,38 @@ icon = "keys"
 title = "Ask the agent"
 text = "The AI agent that opened a file can answer questions about the page you're on."
 icon = "agent"
+
+# the tour on the home page (made by ~/dotfiles/tour: make.sh darshan /home/yash/.cache/vayu-tours/wt-pub/darshan); times in seconds
+[tour]
+len = 39
+label = "A 39 second tour of darshan: real pages, in the terminal, zoom to read, find any file, zen, and dark pages"
+
+[[tour.chapters]]
+t = 0
+name = "darshan"
+keys = []
+
+[[tour.chapters]]
+t = 10.2
+name = "Real pages, in the terminal"
+keys = ["J", "K"]
+
+[[tour.chapters]]
+t = 14.6
+name = "Zoom to read"
+keys = ["+", "-"]
+
+[[tour.chapters]]
+t = 18.8
+name = "Find any file"
+keys = ["f"]
+
+[[tour.chapters]]
+t = 25.6
+name = "Zen, and dark pages"
+keys = ["z", "Space", "u", "i"]
+
+[[tour.chapters]]
+t = 34.6
+name = "Install"
+keys = []
