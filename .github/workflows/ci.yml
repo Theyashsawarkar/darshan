@@ -19,6 +19,8 @@ jobs:
           test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
       - name: ShellCheck
         run: shellcheck -S warning darshan.tmux install.sh scripts/darshan-run
+      - name: Poppler (the PDF tests draw pages)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
       - name: Tests
         run: go test ./...
       - name: Build and CLI

@@ -15,6 +15,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      - name: Poppler (the PDF tests draw pages)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
       - run: go test ./...
       - run: make dist
       - name: Release notes from the changelog

@@ -2,7 +2,13 @@
 
 Newest first. Releases are tags (`vX.Y.Z`) with `Version` in cmd/darshan.
 
-## v0.3.1 -- 2026-12-18
+## v0.3.2 -- 2026-12-18
+
+- v0.3.1's fix, released: its release build stopped at the new tests, which
+  draw a PDF page and found no pdftoppm on the build machine. CI and the
+  release now install poppler, and the PDF tests skip where it's missing.
+
+## v0.3.1 -- 2026-12-18 (tagged, never released: see v0.3.2)
 
 - Fixed: a PDF's preview in find (and now and then a page) could show
   "png: invalid format: not enough pixel data". A second render of the same
