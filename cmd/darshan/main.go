@@ -22,7 +22,7 @@ import (
 )
 
 // Version is darshan's version.
-const Version = "0.3.2"
+const Version = "0.3.3"
 
 const usage = `darshan: PDFs, images and Markdown in the terminal.
 
