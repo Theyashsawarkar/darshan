@@ -111,8 +111,7 @@ func (c *conn) forget() {
 
 // listenMethod is the request a newer MCP client (protocol 2026-07) keeps open
 // for as long as it's connected, to hear about changes. Counted as a
-// running call it held up every stop for 10 to 20 s, and the daemon never
-// went idle.
+// running call it held up every stop for 10 to 20 s.
 const listenMethod = "subscriptions/listen"
 
 // track notes the requests in msg (read from the agent: in) and the
