@@ -109,6 +109,12 @@ func (c *conn) forget() {
 	c.d.inflight(-n)
 }
 
+// listenMethod is the request a newer MCP client (protocol 2026-07) keeps open
+// for as long as it's connected, to hear about changes. Counted as a
+// running call it held up every stop for 10 to 20 s, and the daemon never
+// went idle.
+const listenMethod = "subscriptions/listen"
+
 // track notes the requests in msg (read from the agent: in) and the
 // answers to them (written to it).
 func (c *conn) track(msg []byte, in bool) {
@@ -132,6 +138,7 @@ func (c *conn) track(msg []byte, in bool) {
 		key := idKey(m.ID)
 		switch {
 		case key == "":
+		case in && m.Method == listenMethod: // open for the whole session, never owed an answer
 		case in && m.Method != "": // the agent's request
 			if !c.pending[key] {
 				c.pending[key] = true

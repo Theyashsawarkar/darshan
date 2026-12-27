@@ -732,3 +732,23 @@ func TestBinary(t *testing.T) {
 		}
 	})
 }
+
+// A client that keeps subscriptions/listen open (it never gets an answer)
+// must not hold up a stop, nor keep the daemon from being idle.
+func TestListenIsNotARunningCall(t *testing.T) {
+	d := &daemon{}
+	c := newConn(d, nil, nil)
+	for _, m := range []string{
+		`{"jsonrpc":"2.0","id":"listen:0","method":"subscriptions/listen","params":{}}`,
+		`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`,
+	} {
+		c.track([]byte(m), true)
+	}
+	if len(c.pending) != 1 {
+		t.Fatalf("pending %v, want only the tools/list", c.pending)
+	}
+	c.track([]byte(`{"jsonrpc":"2.0","id":1,"result":{}}`), false)
+	if len(c.pending) != 0 {
+		t.Fatalf("pending %v after its answer", c.pending)
+	}
+}

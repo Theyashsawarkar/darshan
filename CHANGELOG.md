@@ -2,6 +2,10 @@
 
 Newest first. Releases are tags (`vX.Y.Z`) with `Version` in cmd/darshan.
 
+## Unreleased
+
+- **A stop takes a moment, not 10 to 20 seconds.** Newer agents (MCP 2026-07) keep one request, `subscriptions/listen`, open for as long as they're connected. It was counted as a call still running, so every stop, and with it every shutdown of the laptop, waited for it until its limit.
+
 ## v0.3.2 -- 2026-12-18
 
 - v0.3.1's fix, released: its release build stopped at the new tests, which
